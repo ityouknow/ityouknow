@@ -1,0 +1,9 @@
+[Unit]
+Description=Build and activate personal blog from GitHub master
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/ityouknow-webhook/worker.sh
+TimeoutStartSec=3600
+UMask=0077

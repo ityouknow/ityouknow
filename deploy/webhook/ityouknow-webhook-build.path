@@ -1,0 +1,7 @@
+[Unit]
+Description=Watch personal blog deployment queue
+[Path]
+PathExists=/var/lib/ityouknow-webhook/queue/pending
+Unit=ityouknow-webhook-build.service
+[Install]
+WantedBy=multi-user.target

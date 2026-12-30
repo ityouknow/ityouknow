@@ -1,0 +1,18 @@
+[Unit]
+Description=Authenticated personal blog GitHub webhook
+After=network.target
+[Service]
+Type=simple
+User=ityouknow-webhook
+Group=ityouknow-webhook
+ExecStart=/usr/bin/python3 /usr/local/lib/ityouknow-webhook/receiver.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ityouknow-webhook/queue
+UMask=0077
+[Install]
+WantedBy=multi-user.target
