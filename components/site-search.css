@@ -1,0 +1,137 @@
+html:has(.site-search[open]) {
+  overflow: hidden;
+}
+
+.site-search {
+  position: fixed;
+  inset: min(12vh, 110px) 0 auto;
+  margin: 0 auto;
+  padding: 0;
+  width: min(640px, 100% - 32px);
+  max-width: none;
+  max-height: 80vh;
+  max-height: 80dvh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 18%);
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+}
+
+.site-search::backdrop {
+  background: rgb(20 20 24 / 42%);
+}
+
+.site-search-box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.site-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 12px 22px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.site-search-field input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  font: inherit;
+  font-size: 16px;
+  padding: 6px;
+}
+
+.site-search-field:focus-within > svg {
+  color: var(--accent);
+}
+
+.site-search button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding-inline: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.site-search-results {
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 8px;
+}
+
+.site-search-results p {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.site-search-results a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  padding: 13px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.site-search-results time {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-search-results button {
+  width: 100%;
+}
+
+.site-search button:hover,
+.site-search-results a:is(:focus, :hover) {
+  color: var(--accent);
+}
+
+.site-search-results a:is(:focus, :hover) {
+  background: var(--soft);
+}
+
+@media (max-width: 600px) {
+  .site-search {
+    inset-block-start: max(12px, env(safe-area-inset-top));
+    width: calc(100% - 20px);
+    max-height: 72vh;
+    max-height: 72dvh;
+  }
+
+  .site-search-field {
+    padding: 7px 6px 7px 16px;
+    gap: 4px;
+  }
+
+  .site-search-results a {
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px;
+  }
+}
