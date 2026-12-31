@@ -1,0 +1,6 @@
+[Unit]
+Description=Recover missed personal blog push deliveries
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/ityouknow-webhook/poll.sh

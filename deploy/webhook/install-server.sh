@@ -54,13 +54,14 @@ install -d -m 0700 -o ityouknow-webhook -g ityouknow-webhook "$base/queue"
 install -d -m 0700 -o ityouknow-builder -g ityouknow-builder "$base/work"
 install -d -m 0700 -o root -g root "$base/state"
 install -m 0640 -o root -g ityouknow-webhook "$src/secret" /etc/ityouknow-webhook/secret
-install -m 0755 "$src/webhook/"{receiver.py,build.sh,worker.sh} "$lib/"
+install -m 0755 "$src/webhook/"{receiver.py,build.sh,worker.sh,poll.sh} "$lib/"
 install -m 0755 "$src/server-deploy.sh" /usr/local/sbin/ityouknow-deploy
-for f in "$src/webhook/"*.service "$src/webhook/"*.path; do install -m 0644 "$f" /etc/systemd/system/; done
+for f in "$src/webhook/"*.service "$src/webhook/"*.path "$src/webhook/"*.timer; do install -m 0644 "$f" /etc/systemd/system/; done
 systemctl daemon-reload
 systemctl enable ityouknow-webhook.service ityouknow-webhook-build.path
 systemctl restart ityouknow-webhook.service
 systemctl start ityouknow-webhook-build.path
+systemctl enable --now ityouknow-webhook-poll.timer
 # Add an exact-match route only to the confirmed personal blog HTTPS vhost.
 stage=https-route
 original=$(mktemp)

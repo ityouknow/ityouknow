@@ -1,0 +1,7 @@
+[Unit]
+Description=Check personal blog master for missed deployments
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=5min
+[Install]
+WantedBy=timers.target
