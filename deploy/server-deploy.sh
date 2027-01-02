@@ -114,11 +114,27 @@ nginx -t
 systemctl reload nginx
 # Verify that the running HTTPS vhost serves this exact release.
 base=https://www.ityouknow.com
-for url in / /about /archives /rss.xml /sitemap.xml; do
-  curl --resolve www.ityouknow.com:443:127.0.0.1 -fsSL --max-time 30 -o /dev/null "$base$url"
+check_live() {
+  local path=$1 expected=${2:-} attempt status
+  for attempt in 1 2 3 4 5; do
+    if status=$(curl -q --noproxy '*' --http1.1 --resolve www.ityouknow.com:443:127.0.0.1 \
+      -fsS --connect-timeout 3 --max-time 10 -o "$stage/live" -w '%{http_code}' "$base$path") &&
+      [[ "$status" == 200 ]] &&
+      { [[ -z "$expected" ]] || cmp -s "$stage/live" "$site/$expected"; }; then
+      return 0
+    fi
+    echo "Blog release check failed: $path HTTP $status ($attempt/5)" >&2
+    if (( attempt < 5 )); then sleep 1; fi
+  done
+  return 1
+}
+check_live / index.html
+for file in search-index.json sitemap.xml rss.xml; do
+  check_live "/$file" "$file"
 done
-curl --resolve www.ityouknow.com:443:127.0.0.1 -fsS --max-time 30 "$base/search-index.json" -o "$stage/live-index.json"
-cmp "$stage/live-index.json" "$site/search-index.json"
+for url in /about /archives; do
+  check_live "$url"
+done
 python3 - "$site/search-index.json" <<'PY' > "$stage/sample-paths.txt"
 import json,sys
 from urllib.parse import quote,unquote
@@ -127,7 +143,7 @@ with open(sys.argv[1]) as f:
         print(quote(unquote(row['href']),safe='/'))
 PY
 while IFS= read -r url; do
-  curl --resolve www.ityouknow.com:443:127.0.0.1 -fsS --max-time 30 -o /dev/null "$base$url"
+  check_live "$url"
 done < "$stage/sample-paths.txt"
 complete=1
 echo "Deployed $sha to $site"
