@@ -66,4 +66,11 @@ journalctl -u ityouknow-webhook.service -u ityouknow-webhook-build.service -n 10
 cat /var/lib/ityouknow-webhook/state/current-sha
 ```
 
-Webhook 返回 202 代表收到请求，并不代表部署成功。服务器保留当前和前一个发布版本。
+Webhook 返回 202 代表收到请求，并不代表部署成功。核对构建日志中的 `Deployed` 和
+`current-sha` 是否与 GitHub master 一致。服务器保留当前和前一个发布版本。
+
+构建机先从 GitHub 获取 master 的提交和目录树，再按对象 ID 每批下载最多 8 个缺失文件。
+每批最多尝试 3 次；中断后下一轮复用已完成的批次，不要删除构建目录的 `.git`。
+每 5 分钟轮询一次 master，漏收通知或构建失败时补发任务。日志中出现
+`Poll queued master` 表示由轮询触发，不能据此认定 Webhook 已送达。
+修改 `deploy/webhook/` 后需单独更新服务器上的对应脚本，博客发布不会自动替换它们。
